@@ -68,7 +68,16 @@ public partial class ChatBox : UIWidget
 
         var color = msg.MessageColorOverride ?? msg.Channel.TextColor();
 
-        AddLine(msg.WrappedMessage, color);
+        switch (msg.MessageType)
+        {
+            case ChatMessageType.Message:
+                AddLine(msg.WrappedMessage, color);
+                break;
+            case ChatMessageType.Announcement:
+                // do something
+                AddAnnouncementLine(msg.WrappedMessage, color);
+                break;
+        }
     }
 
     private void OnHighlightsUpdated(string highlights)
@@ -117,7 +126,46 @@ public partial class ChatBox : UIWidget
         formatted.PushColor(color);
         formatted.AddMarkupOrThrow(message);
         formatted.Pop();
-        Contents.AddMessage(formatted, tagsAllowed: null);
+        Contents.AddMessage(formatted);
+    }
+    public void AddAnnouncementLine(string unformattedMessage, Color color)
+    {
+        // // Example Code.
+        // var newAnnouncement = new PanelContainer()
+        // {
+        //     StyleClasses = { "ChatAnnouncementPanel" }
+        // };
+        //
+        // var header = new RichTextLabel()
+        // {
+        //     Name = "AnnouncementHeader",
+        // };
+        // var body = new Button()
+        // {
+        //     Name = "AnnouncementHeader",
+        // };
+        //
+        // var parts = unformattedMessage.Split('|', 2, StringSplitOptions.TrimEntries);
+        //
+        // var headerText = parts.Length > 0 ? parts[0] : "";
+        // var bodyText = parts.Length > 1 ? parts[1] : "";
+        //
+        // var formatted = new FormattedMessage(3);
+        // formatted.AddMarkupOrThrow(headerText);
+        //
+        // header.SetMessage(headerText);
+        // body.Text = bodyText;
+        //
+        // newAnnouncement.AddChild(header);
+        // newAnnouncement.AddChild(body);
+        // Contents.AddControlAsMessage(newAnnouncement);
+
+        // just fallback.
+        var formatted = new FormattedMessage(3);
+        formatted.PushColor(color);
+        formatted.AddMarkupOrThrow(unformattedMessage);
+        formatted.Pop();
+        Contents.AddMessage(formatted);
     }
 
     public void Focus(ChatSelectChannel? channel = null)
